@@ -4,20 +4,28 @@
   const navMenu = document.getElementById('navMenu');
   const header = document.querySelector('.header');
 
-  function setIcon(open) {
+  function setMenu(open) {
+    if (open) navMenu.style.setProperty('--nav-top', Math.max(0, header.getBoundingClientRect().bottom) + 'px');
+    navMenu.classList.toggle('active', open);
+    document.body.classList.toggle('no-scroll', open);
+    hamburger.setAttribute('aria-expanded', open);
     const icon = hamburger.querySelector('i');
     icon.classList.toggle('fa-times', open);
     icon.classList.toggle('fa-bars', !open);
   }
-  hamburger.addEventListener('click', () => setIcon(navMenu.classList.toggle('active')));
-  document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => { navMenu.classList.remove('active'); setIcon(false); }));
+  hamburger.setAttribute('aria-expanded', 'false');
+  hamburger.addEventListener('click', () => setMenu(!navMenu.classList.contains('active')));
+  document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => setMenu(false)));
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  // Header shadow + back to top
+  // Header state + back to top
   const backTop = document.getElementById('backTop');
-  window.addEventListener('scroll', () => {
-    header.style.boxShadow = window.scrollY > 20 ? '0 5px 20px rgba(0,0,0,0.08)' : '0 2px 15px rgba(0,0,0,0.05)';
+  const onScroll = () => {
+    header.classList.toggle('scrolled', window.scrollY > 20);
     if (backTop) backTop.classList.toggle('show', window.scrollY > 600);
-  });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (backTop) backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   // Reveal on scroll
@@ -37,42 +45,96 @@
   const filterButtons = document.getElementById('filterButtons');
   if (productGrid && filterButtons) {
     const products = [
-      { category: 'knit', title: 'Premium Knit Tee', desc: 'Soft combed cotton, 180 GSM.', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Polo Shirt', desc: 'Pique knit, breathable finish.', img: 'https://images.unsplash.com/photo-1625910513413-5fc45e89f4b4?w=600&auto=format' },
-      { category: 'knit', title: 'Ribbed Knit Top', desc: 'Stretch rib knit for comfort.', img: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Lounge Set', desc: 'Cozy French terry knit.', img: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&auto=format' },
-      { category: 'knit', title: 'Jersey Knit Dress', desc: 'Flowy jersey with soft drape.', img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Cardigan', desc: 'Fine gauge knit, button front.', img: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Leggings', desc: '4-way stretch performance knit.', img: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Baby Romper', desc: 'Organic cotton, gentle on skin.', img: 'https://images.unsplash.com/photo-1522771930-78848d9293e8?w=600&auto=format' },
-      { category: 'knit', title: 'Knit Activewear', desc: 'Moisture-wicking technical knit.', img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&auto=format' },
-      { category: 'woven', title: 'Classic Woven Shirt', desc: 'Poplin weave, crisp finish.', img: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Chino Pants', desc: 'Durable twill weave.', img: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Denim Jacket', desc: 'Rigid denim, timeless style.', img: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Blazer', desc: 'Tailored woven construction.', img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Midi Skirt', desc: 'A-line woven fabric.', img: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Cargo Pants', desc: 'Utility woven with pockets.', img: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Summer Dress', desc: 'Lightweight woven cotton.', img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Formal Trousers', desc: 'Poly-wool blend weave.', img: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&auto=format' },
-      { category: 'woven', title: 'Woven Overshirt', desc: 'Brushed woven flannel feel.', img: 'https://images.unsplash.com/photo-1608063615781-e2ef8c73d114?w=600&auto=format' },
-      { category: 'sweater', title: 'Crew Neck Sweater', desc: 'Warm wool blend knit.', img: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&auto=format' },
-      { category: 'sweater', title: 'V-Neck Pullover', desc: 'Classic V-neck sweater.', img: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format' },
-      { category: 'sweater', title: 'Cable Knit Sweater', desc: 'Textured cable knit pattern.', img: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&auto=format' },
-      { category: 'sweater', title: 'Turtleneck Sweater', desc: 'Ribbed turtleneck, cozy fit.', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&auto=format' },
-      { category: 'sweater', title: 'Cardigan Sweater', desc: 'Button-front knit cardigan.', img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format' },
-      { category: 'sweater', title: 'Chunky Knit Sweater', desc: 'Oversized chunky knit.', img: 'https://images.unsplash.com/photo-1608063615781-e2ef8c73d114?w=600&auto=format' },
-      { category: 'sweater', title: 'Fair Isle Sweater', desc: 'Traditional patterned knit.', img: 'https://images.unsplash.com/photo-1625910513413-5fc45e89f4b4?w=600&auto=format' },
-      { category: 'sweater', title: 'Cropped Sweater', desc: 'Trendy cropped silhouette.', img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format' },
-      { category: 'sweater', title: 'Sweater Vest', desc: 'Sleeveless knit layering piece.', img: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&auto=format' }
+      {"category": "padding", "title": "Hooded Parka", "desc": "Weather-ready parka with hood and flap pockets.", "imgs": ["images/products/padding-01.jpg"]},
+      {"category": "padding", "title": "Light Grey Puffer Jacket", "desc": "Channel-quilted padded jacket with zip pockets.", "imgs": ["images/products/padding-02.jpg"]},
+      {"category": "padding", "title": "Colour-Block Hooded Puffer", "desc": "Insulated hooded puffer with contrast panels.", "imgs": ["images/products/padding-03.jpg"]},
+      {"category": "padding", "title": "Charcoal Puffer Jacket", "desc": "Lightweight down-style jacket, stand collar.", "imgs": ["images/products/padding-04.jpg"]},
+      {"category": "padding", "title": "Olive Padded Jacket", "desc": "Smooth-finish padded jacket with zip pockets.", "imgs": ["images/products/padding-05.jpg"]},
+      {"category": "padding", "title": "Lightweight Puffer Range", "desc": "Packable puffers in multiple colourways.", "imgs": ["images/products/padding-06.jpg"]},
+      {"category": "padding", "title": "Green Quilted Puffer", "desc": "Horizontal-quilted padded jacket.", "imgs": ["images/products/padding-07.jpg"]},
+      {"category": "padding", "title": "Quilted Jacket with Sherpa Collar", "desc": "Padded jacket with flap pockets and fleece collar.", "imgs": ["images/products/padding-08.jpg"]},
+      {"category": "padding", "title": "Kids Quilted Hooded Jacket", "desc": "Diamond-quilted jacket with contrast trims.", "imgs": ["images/products/padding-09.jpg"]},
+      {"category": "padding", "title": "Hooded Padded Jacket", "desc": "Warm hooded jacket with chest detailing.", "imgs": ["images/products/padding-10.jpg"]},
+      {"category": "outdoor", "title": "Lightweight Short-Sleeve Jacket", "desc": "Stretch woven top with contrast zip.", "imgs": ["images/products/outdoor-01.jpg"]},
+      {"category": "outdoor", "title": "Fleece Hoody Jacket", "desc": "Technical fleece with chest and hand pockets.", "imgs": ["images/products/outdoor-02.jpg"]},
+      {"category": "outdoor", "title": "Outdoor Trekking Pants", "desc": "Durable pants with utility pockets.", "imgs": ["images/products/outdoor-03.jpg"]},
+      {"category": "outdoor", "title": "Softshell Jacket", "desc": "Wind-resistant softshell with rib-knit hem.", "imgs": ["images/products/outdoor-04.jpg"]},
+      {"category": "outdoor", "title": "Softshell Vest", "desc": "Sleeveless layer with zip pockets.", "imgs": ["images/products/outdoor-05.jpg"]},
+      {"category": "outdoor", "title": "Lightweight Windbreaker", "desc": "Packable jacket with reflective detail.", "imgs": ["images/products/outdoor-06.jpg"]},
+      {"category": "outdoor", "title": "Insulated Bomber Jacket", "desc": "Light-fill bomber with rib cuffs and hem.", "imgs": ["images/products/outdoor-07.jpg"]},
+      {"category": "outdoor", "title": "Windshirt", "desc": "Ultralight colour-block wind jacket.", "imgs": ["images/products/outdoor-08.jpg"]},
+      {"category": "outdoor", "title": "Women's Fleece Pullover", "desc": "Half-zip fleece with contrast panels.", "imgs": ["images/products/outdoor-09.jpg"]},
+      {"category": "rain", "title": "Hooded Rain Jacket", "desc": "Waterproof shell with adjustable hood.", "imgs": ["images/products/rain-01.jpg", "images/products/rain-01-2.jpg"]},
+      {"category": "rain", "title": "Colour-Block Rain Jacket", "desc": "Hooded rain jacket with zip pockets.", "imgs": ["images/products/rain-02.jpg"]},
+      {"category": "rain", "title": "Sports Rain Jacket", "desc": "Water-resistant jacket with contrast sleeves.", "imgs": ["images/products/rain-03.jpg"]},
+      {"category": "rain", "title": "Rain Pants", "desc": "Water-repellent over-trousers.", "imgs": ["images/products/rain-04.jpg"]},
+      {"category": "snow", "title": "Kids Ski Jacket", "desc": "Hooded colour-block snow jacket.", "imgs": ["images/products/snow-01.jpg", "images/products/snow-01-2.jpg"]},
+      {"category": "snow", "title": "Diagonal Block Ski Jacket", "desc": "Insulated hooded jacket with bold colour-blocking.", "imgs": ["images/products/snow-02.jpg"]},
+      {"category": "snow", "title": "Check Hooded Jacket", "desc": "Padded hooded jacket in check print.", "imgs": ["images/products/snow-03.jpg"]},
+      {"category": "snow", "title": "Snow Pants", "desc": "Insulated snow pants with zip pocket.", "imgs": ["images/products/snow-04.jpg"]},
+      {"category": "snow", "title": "Performance Ski Jacket", "desc": "Technical ski jacket with hood and storm details.", "imgs": ["images/products/snow-05.jpg"]},
+      {"category": "snow", "title": "Ski Bib Pants", "desc": "Bib-style ski pants with reinforced hems.", "imgs": ["images/products/snow-06.jpg"]},
+      {"category": "snow", "title": "Women's Snow Pants", "desc": "Insulated cargo-style snow pants.", "imgs": ["images/products/snow-07.jpg"]},
+      {"category": "swim", "title": "Gradient Stripe Swim Shorts", "desc": "Quick-dry swim shorts with drawcord waist.", "imgs": ["images/products/swim-01.jpg", "images/products/swim-01-2.jpg"]},
+      {"category": "swim", "title": "Colour-Block Swim Shorts", "desc": "Two-tone swim shorts with back pocket.", "imgs": ["images/products/swim-02.jpg", "images/products/swim-02-2.jpg"]},
+      {"category": "swim", "title": "Printed Swim Shorts", "desc": "All-over print swim shorts with drawcord.", "imgs": ["images/products/swim-03.jpg", "images/products/swim-03-2.jpg"]},
+      {"category": "bags", "title": "Printed Backpack", "desc": "Spacious school backpack with front pocket.", "imgs": ["images/products/bags-01.jpg"]},
+      {"category": "bags", "title": "Floral Backpack Set", "desc": "Backpack shown from multiple angles.", "imgs": ["images/products/bags-02.jpg"]},
+      {"category": "bags", "title": "Floral Mini Handbag", "desc": "Structured handbag with chain strap.", "imgs": ["images/products/bags-03.jpg", "images/products/bags-03-2.jpg"]},
+      {"category": "bags", "title": "Polka Dot Handbag", "desc": "Top-handle bag with scarf detail and strap.", "imgs": ["images/products/bags-04.jpg", "images/products/bags-04-2.jpg"]},
+      {"category": "bags", "title": "Luggage & Travel Bags", "desc": "Trolley luggage and duffel range.", "imgs": ["images/products/bags-05.jpg"]}
     ];
+    const labels = { padding: 'Padding & Down', outdoor: 'Outdoor Wear', rain: 'Rain Wear', snow: 'Snow & Ski', swim: 'Swim Shorts', bags: 'Bags' };
+    // ---- lightbox ----
+    const lb = document.createElement('div');
+    lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Product details');
+    lb.innerHTML = '<div class="lb-panel"><button class="lb-close" aria-label="Close"><i class="fas fa-times"></i></button>' +
+      '<div class="lb-media"><button class="lb-nav lb-prev" aria-label="Previous product"><i class="fas fa-chevron-left"></i></button><img alt="">' +
+      '<button class="lb-nav lb-next" aria-label="Next product"><i class="fas fa-chevron-right"></i></button><div class="lb-thumbs"></div></div>' +
+      '<div class="lb-body"><span class="product-tag"></span><h3></h3><p></p><a class="btn" href="contact.html">Request a quote</a></div></div>';
+    document.body.appendChild(lb);
+    const q = (sel) => lb.querySelector(sel);
+    let list = [], idx = 0, lastFocus = null;
+    function show(i) {
+      idx = (i + list.length) % list.length;
+      const p = list[idx];
+      q('.lb-media > img').src = p.imgs[0]; q('.lb-media > img').alt = p.title;
+      q('h3').textContent = p.title; q('.lb-body p').textContent = p.desc; q('.lb-body .product-tag').textContent = labels[p.category];
+      const th = q('.lb-thumbs'); th.innerHTML = '';
+      if (p.imgs.length > 1) p.imgs.forEach((src, k) => {
+        const b = document.createElement('button'); b.className = k ? '' : 'on'; b.setAttribute('aria-label', 'View ' + (k + 1));
+        b.innerHTML = '<img src="' + src + '" alt="">';
+        b.addEventListener('click', () => { q('.lb-media > img').src = src; th.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+        th.appendChild(b);
+      });
+    }
+    function openLb(i) { lastFocus = document.activeElement; show(i); lb.classList.add('open'); document.body.classList.add('no-scroll'); q('.lb-close').focus(); }
+    function closeLb() { lb.classList.remove('open'); document.body.classList.remove('no-scroll'); if (lastFocus) lastFocus.focus(); }
+    q('.lb-close').addEventListener('click', closeLb);
+    q('.lb-prev').addEventListener('click', () => show(idx - 1));
+    q('.lb-next').addEventListener('click', () => show(idx + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1);
+    });
+    let tx = null;
+    lb.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) show(idx + (d < 0 ? 1 : -1)); tx = null; });
+
     function render(filter) {
       productGrid.innerHTML = '';
-      (filter === 'all' ? products : products.filter(p => p.category === filter)).forEach((p, i) => {
+      list = filter === 'all' ? products : products.filter(p => p.category === filter);
+      list.forEach((p, i) => {
         const card = document.createElement('div');
-        card.className = 'product-card';
-        card.style.animationDelay = (i * 0.04) + 's';
-        card.innerHTML = '<div class="product-img" style="background-image:url(\'' + p.img + '\')"></div>' +
-          '<div class="product-info"><h4>' + p.title + '</h4><p>' + p.desc + '</p><span class="product-tag">' + p.category + '</span></div>';
+        card.className = 'product-card'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'View ' + p.title);
+        card.style.animationDelay = Math.min(i, 12) * 0.04 + 's';
+        const second = p.imgs[1] ? '<img class="alt" src="' + p.imgs[1] + '" alt="" loading="lazy" decoding="async">' : '';
+        card.innerHTML = '<div class="product-img' + (second ? ' has-alt' : '') + '">' +
+          '<img src="' + p.imgs[0] + '" alt="' + p.title + '" loading="lazy" decoding="async">' + second + '</div>' +
+          '<div class="product-info"><h4>' + p.title + '</h4><p>' + p.desc + '</p><span class="product-tag">' + labels[p.category] + '</span></div>';
+        card.addEventListener('click', () => openLb(i));
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(i); } });
         productGrid.appendChild(card);
       });
     }

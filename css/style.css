@@ -1078,3 +1078,35 @@ section { padding: clamp(56px, 8vw, 104px) 0; }
 }
 @media (max-width: 340px) { .products-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .hero-content, .lightbox.open { animation: none; } html { scroll-behavior: auto; } }
+
+
+/* ---------- BRAND LOGO ---------- */
+.logo-img { display: block; height: 46px; width: auto; }
+.header.scrolled .logo-img { height: 40px; transition: height .25s ease; }
+.header .logo { gap: 0; }
+.footer-logo { background: #fff; padding: 10px 16px; border-radius: 12px; display: inline-flex; }
+.footer-logo .logo-img { height: 40px; }
+@media (max-width: 640px) { .logo-img { height: 38px; } }
+
+/* ---------- FIRST PAGE HEADLINE FONT: Bahnschrift Light Condensed ---------- */
+/* Bahnschrift is a Windows system font; Barlow Condensed is the fallback on other devices */
+.hero h1 {
+  font-family: 'Bahnschrift', 'Bahnschrift Light Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.12;
+  font-size: clamp(2.4rem, 1.4rem + 4.2vw, 4.6rem);
+}
+
+/* ---------- HERO PRODUCT PICTURE ---------- */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 48px; align-items: center; }
+.hero-grid .hero-content { max-width: none; }
+.hero-product { margin: 0; justify-self: end; width: 100%; max-width: 400px; 
+   border-radius: 20px; padding: 14px; transform: rotate(2deg); }
+.hero-product img { display: block; width: 100%; height: auto; border-radius: 12px; }
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero-product { justify-self: start; max-width: 300px; transform: none; }
+}

@@ -225,7 +225,7 @@
     /* ---------- HERO SECTION ---------- */
     .hero {
       background: linear-gradient(rgba(16, 42, 67, 0.75), rgba(16, 42, 67, 0.75)),
-                  url('../images/img1.jpg') center/cover no-repeat;
+                  url('/images/img1.jpg') center/cover no-repeat;
       min-height: 90vh;
       display: flex;
       align-items: center;
@@ -719,7 +719,7 @@
       padding: 0;
       min-height: 480px;
       display: flex;
-      background: url('../images/img4.jpg') center/cover no-repeat;
+      background: url('/images/img4.jpg') center/cover no-repeat;
     }
 
     .banner-overlay {
@@ -820,7 +820,7 @@
 
     .banner {
       padding: 0; min-height: 480px; display: flex;
-      background: url('../images/img4.jpg') center/cover no-repeat;
+      background: url('/images/img4.jpg') center/cover no-repeat;
     }
     .banner-overlay {
       width: 100%; display: flex; align-items: flex-end; padding-bottom: 48px; color: var(--white);
@@ -942,7 +942,7 @@ section { padding: clamp(56px, 8vw, 104px) 0; }
 /* hero */
 .hero {
   position: relative; isolation: isolate; min-height: min(86vh, 760px);
-  background: linear-gradient(105deg, rgba(11, 31, 51, 0.92) 0%, rgba(16, 42, 67, 0.78) 48%, rgba(16, 42, 67, 0.42) 100%), url('../images/img1.jpg') center/cover no-repeat;
+  background: linear-gradient(105deg, rgba(11, 31, 51, 0.92) 0%, rgba(16, 42, 67, 0.78) 48%, rgba(16, 42, 67, 0.42) 100%), url('/images/img1.jpg') center/cover no-repeat;
   padding: 96px 0 150px;
 }
 .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 140px; background: linear-gradient(to top, rgba(11, 31, 51, 0.5), transparent); z-index: -1; }

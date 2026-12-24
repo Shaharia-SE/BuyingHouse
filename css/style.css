@@ -1110,3 +1110,15 @@ section { padding: clamp(56px, 8vw, 104px) 0; }
   .hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .hero-product { justify-self: start; max-width: 300px; transform: none; }
 }
+
+/* ---------- CAPABILITY CARDS AS LINKS ---------- */
+a.service-card { color: inherit; text-decoration: none; }
+.products-filter { scroll-margin-top: 96px; }
+.range-note { text-align: center; margin: 0 0 28px; color: var(--gray-600); }
+.range-note strong { color: var(--navy); }
+.range-note a { color: var(--navy); font-weight: 600; text-decoration: underline; }
+
+/* ---------- CONTACT FORM ---------- */
+.form-honey { display: none; }
+.form-msg a { color: var(--navy); font-weight: 600; }
+#inquiryForm button:disabled { opacity: 0.6; cursor: default; }

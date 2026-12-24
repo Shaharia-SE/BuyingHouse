@@ -122,9 +122,9 @@
     lb.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener('touchend', (e) => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) show(idx + (d < 0 ? 1 : -1)); tx = null; });
 
-    function render(filter) {
+    function render(items) {
       productGrid.innerHTML = '';
-      list = filter === 'all' ? products : products.filter(p => p.category === filter);
+      list = items;
       list.forEach((p, i) => {
         const card = document.createElement('div');
         card.className = 'product-card'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'View ' + p.title);
@@ -138,33 +138,99 @@
         productGrid.appendChild(card);
       });
     }
+    const rangeNote = document.getElementById('rangeNote');
+    function setFilter(filter) {
+      filterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      rangeNote.hidden = true;
+      render(filter === 'all' ? products : products.filter(p => p.category === filter));
+    }
     filterButtons.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-btn'); if (!btn) return;
-      filterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render(btn.dataset.filter);
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      setFilter(btn.dataset.filter);
     });
-    render('all');
+
+    // ---- capability cards: products.html#<range> shows the photos of that range ----
+    const isBottom = p => /\b(pants|shorts)\b/i.test(p.title);
+    const ranges = {
+      'jackets-outerwear': { name: 'Jackets & Outerwear', match: p => p.category !== 'bags' && !isBottom(p) },
+      'woven-garments': { name: 'Woven Garments', match: isBottom },
+      'knitwear': { name: 'Knitwear', text: 'Contact us with your knitwear requirements.' },
+      'bags-accessories': { filter: 'bags' },
+      'customized-sourcing': { name: 'Customized Apparel Sourcing', text: 'We source to your own designs. Here is our full portfolio for reference.', match: () => true },
+      'international-trading': { name: 'International Trading Solutions', text: 'Here is the full product range we trade.', match: () => true }
+    };
+    function showRange(scroll) {
+      const key = location.hash.slice(1);
+      const range = Object.prototype.hasOwnProperty.call(ranges, key) ? ranges[key] : null;
+      if (!range) { setFilter('all'); return; }
+      if (range.filter) setFilter(range.filter);
+      else {
+        setFilter(null);
+        render(range.match ? products.filter(range.match) : []);
+        const name = document.createElement('strong'); name.textContent = range.name;
+        const link = document.createElement('a');
+        link.href = range.match ? '#products' : 'contact.html';
+        link.textContent = range.match ? 'View all products' : 'Request a quote';
+        rangeNote.replaceChildren(name, range.text ? ': ' + range.text + ' ' : ' ', link);
+        rangeNote.hidden = false;
+      }
+      if (scroll) filterButtons.scrollIntoView({ block: 'start' });
+    }
+    window.addEventListener('hashchange', () => showRange(true));
+    // the same card clicked twice does not change the hash
+    document.querySelectorAll('a.service-card').forEach(a => a.addEventListener('click', () => { if (a.hash === location.hash) showRange(true); }));
+    showRange(false);
+    if (location.hash.slice(1) in ranges) window.addEventListener('load', () => showRange(true));
   }
 
-  // ---------- CONTACT FORM (opens visitor's email app) ----------
+  // ---------- CONTACT FORM (sent by FormSubmit to the address in data-to) ----------
   const form = document.getElementById('inquiryForm');
   if (form) {
-    form.addEventListener('submit', (e) => {
+    const msg = document.getElementById('formMsg');
+    const btn = form.querySelector('button[type="submit"]');
+    const btnText = btn.textContent;
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (btn.disabled) return;
       const d = new FormData(form);
-      const subject = 'Sourcing inquiry from ' + (d.get('name') || '');
-      const body = [
-        'Name: ' + d.get('name'),
-        'Company: ' + (d.get('company') || '-'),
-        'Email: ' + d.get('email'),
-        'Product interest: ' + d.get('product'),
-        '',
-        d.get('message')
-      ].join('\n');
-      window.location.href = 'mailto:' + form.dataset.to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      const msg = document.getElementById('formMsg');
-      if (msg) msg.textContent = 'Thank you! Your email app should open with your inquiry ready to send.';
+      const subject = 'Sourcing inquiry from ' + d.get('name');
+      const fields = {
+        Name: d.get('name'),
+        Company: d.get('company') || '-',
+        Email: d.get('email'),
+        'Product interest': d.get('product'),
+        Message: d.get('message')
+      };
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      msg.textContent = '';
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 20000);
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/' + form.dataset.to, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...fields, _replyto: fields.Email, _subject: subject, _template: 'table', _honey: d.get('_honey') }),
+          signal: abort.signal
+        });
+        const result = await res.json();
+        // FormSubmit can answer 200 with success "false", for example before the address is activated
+        if (!res.ok || String(result.success) !== 'true') throw new Error(result.message || 'Not sent');
+        form.reset();
+        msg.textContent = 'Thank you! Your inquiry has been sent. We will get back to you soon.';
+      } catch (err) {
+        const body = Object.entries(fields).map(([k, v]) => k + ': ' + v).join('\n');
+        const link = document.createElement('a');
+        link.href = 'mailto:' + form.dataset.to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        link.textContent = form.dataset.to;
+        msg.replaceChildren('Sorry, we could not confirm that your inquiry was sent. Please email us at ', link, '.');
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = btnText;
+      }
     });
   }
 })();
